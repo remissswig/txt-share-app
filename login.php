@@ -16,18 +16,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $error = '密码不正确';
 }
 
-render_header('登录');
+render_header('登录', true);
 ?>
-<section class="panel narrow">
-    <h1>后台登录</h1>
-    <?php if ($error): ?><p class="error"><?= e($error) ?></p><?php endif; ?>
-    <form method="post" class="form">
-        <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-        <label>
-            管理员密码
-            <input type="password" name="password" autofocus required>
-        </label>
-        <button type="submit">登录</button>
-    </form>
+<section class="auth-layout">
+    <div class="auth-card">
+        <div class="auth-heading">
+            <span class="brand-mark large">TXT</span>
+            <div>
+                <p class="eyebrow">管理员入口</p>
+                <h1>登录后台</h1>
+            </div>
+        </div>
+        <?php if ($error): ?><p class="error"><?= e($error) ?></p><?php endif; ?>
+        <form method="post" class="form">
+            <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+            <label>
+                管理员密码
+                <input type="password" name="password" autofocus required>
+            </label>
+            <button type="submit" class="primary full">登录</button>
+        </form>
+    </div>
 </section>
 <?php render_footer(); ?>

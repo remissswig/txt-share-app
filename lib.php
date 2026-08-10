@@ -120,7 +120,13 @@ function clean_filename(string $name): string
     return $name !== '' ? $name : 'untitled.txt';
 }
 
-function render_header(string $title): void
+function active_nav(string $path): string
+{
+    $current = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+    return $current === $path ? ' class="active"' : '';
+}
+
+function render_header(string $title, bool $minimal = false): void
 {
     global $config;
     $flash = flash();
@@ -135,16 +141,21 @@ function render_header(string $title): void
 </head>
 <body>
 <main class="shell">
-    <header class="topbar">
-        <a class="brand" href="/"><?= e($config['app_name']) ?></a>
-        <?php if (is_logged_in()): ?>
-            <nav>
-                <a href="/upload.php">导入页面</a>
-                <a href="/files.php">文件查询</a>
-                <a href="/logout.php">退出</a>
-            </nav>
-        <?php endif; ?>
-    </header>
+    <?php if (!$minimal): ?>
+        <header class="topbar">
+            <a class="brand" href="/">
+                <span class="brand-mark">TXT</span>
+                <span><?= e($config['app_name']) ?></span>
+            </a>
+            <?php if (is_logged_in()): ?>
+                <nav class="nav">
+                    <a<?= active_nav('/upload.php') ?> href="/upload.php">导入</a>
+                    <a<?= active_nav('/files.php') ?> href="/files.php">文件查询</a>
+                    <a href="/logout.php">退出</a>
+                </nav>
+            <?php endif; ?>
+        </header>
+    <?php endif; ?>
     <?php if ($flash): ?>
         <div class="flash <?= e($flash['type']) ?>"><?= e($flash['message']) ?></div>
     <?php endif; ?>

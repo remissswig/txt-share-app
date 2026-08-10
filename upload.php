@@ -88,17 +88,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     exit;
 }
 
-render_header('导入页面');
+render_header('导入');
 ?>
-<section class="panel">
-    <h1>导入 TXT 文件</h1>
+<section class="page-head">
+    <div>
+        <p class="eyebrow">文件导入</p>
+        <h1>导入 TXT 文件</h1>
+    </div>
+    <a class="button secondary" href="/files.php">查看文件</a>
+</section>
+
+<section class="panel upload-panel">
     <form method="post" enctype="multipart/form-data" class="form">
         <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-        <label>
-            选择一个或多个 .txt 文件
+        <label class="upload-zone">
+            <span class="upload-icon">TXT</span>
+            <span class="upload-title">选择一个或多个 .txt 文件</span>
+            <span class="upload-meta">导入完成后会自动下载本次链接清单</span>
             <input type="file" name="txt_files[]" accept=".txt,text/plain" multiple required>
         </label>
-        <button type="submit">开始导入</button>
+        <div class="form-actions">
+            <button type="submit" class="primary">开始导入</button>
+            <a class="button muted" href="/files.php">文件查询</a>
+        </div>
     </form>
 </section>
 <?php render_footer(); ?>

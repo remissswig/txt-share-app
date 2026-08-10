@@ -37,69 +37,78 @@ $pageUrl = static function (int $targetPage) use ($query): string {
 
 render_header('文件查询');
 ?>
-<section class="panel">
-    <div class="heading-row">
+<section class="page-head">
+    <div>
+        <p class="eyebrow">文件管理</p>
         <h1>文件查询</h1>
-        <a class="button secondary" href="/upload.php">继续导入</a>
     </div>
-    <form method="get" class="search-form">
-        <label>
-            文件名称
+    <a class="button primary" href="/upload.php">导入文件</a>
+</section>
+
+<section class="panel files-panel">
+    <form method="get" class="toolbar">
+        <label class="search-field">
+            <span>文件名称</span>
             <input type="search" name="q" value="<?= e($query) ?>" placeholder="输入文件名模糊查询">
         </label>
-        <button type="submit">查询</button>
+        <button type="submit" class="primary">查询</button>
         <?php if ($query !== ''): ?>
             <a class="button muted" href="/files.php">清空</a>
         <?php endif; ?>
     </form>
-    <p class="result-count">共 <?= number_format($total) ?> 个文件，每页 25 条。</p>
+
+    <div class="summary-row">
+        <span>共 <?= number_format($total) ?> 个文件</span>
+        <span>每页 25 条</span>
+        <span>第 <?= number_format($page) ?> / <?= number_format($totalPages) ?> 页</span>
+    </div>
+
     <div class="table-wrap">
         <table>
             <thead>
             <tr>
                 <th>导入日期</th>
-                <th>名称</th>
+                <th>文件名称</th>
                 <th>公开下载链接</th>
-                <th>复制链接</th>
-                <th>更新链接</th>
-                <th>删除文件</th>
+                <th class="actions-col">操作</th>
             </tr>
             </thead>
             <tbody>
             <?php if (!$files): ?>
-                <tr><td colspan="6" class="empty">没有找到文件</td></tr>
+                <tr><td colspan="4" class="empty">没有找到文件</td></tr>
             <?php endif; ?>
             <?php foreach ($files as $file): ?>
                 <?php $url = download_url($file['token']); ?>
                 <tr>
-                    <td><?= e($file['imported_at']) ?></td>
+                    <td class="date-cell"><?= e($file['imported_at']) ?></td>
                     <td>
                         <strong><?= e($file['original_name']) ?></strong>
                         <span><?= number_format((int)$file['size']) ?> bytes</span>
                     </td>
-                    <td><a class="link" href="<?= e($url) ?>" target="_blank" rel="noopener"><?= e($url) ?></a></td>
                     <td>
-                        <button type="button" class="small copy-link" data-link="<?= e($url) ?>">复制链接</button>
+                        <a class="link-pill" href="<?= e($url) ?>" target="_blank" rel="noopener"><?= e($url) ?></a>
                     </td>
                     <td>
-                        <form method="post" action="/refresh.php" onsubmit="return confirm('确定要更新这个文件的下载链接吗？旧链接会失效。');">
-                            <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-                            <input type="hidden" name="id" value="<?= (int)$file['id'] ?>">
-                            <button type="submit" class="small">更新链接</button>
-                        </form>
-                    </td>
-                    <td>
-                        <form method="post" action="/delete.php" onsubmit="return confirm('确定要删除这个文件吗？文件和下载链接都会被删除。');">
-                            <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-                            <input type="hidden" name="id" value="<?= (int)$file['id'] ?>">
-                            <button type="submit" class="small danger">删除</button>
-                        </form>
+                        <div class="row-actions">
+                            <button type="button" class="button small copy-link" data-link="<?= e($url) ?>">复制</button>
+                            <form method="post" action="/refresh.php" onsubmit="return confirm('确定要更新这个文件的下载链接吗？旧链接会失效。');">
+                                <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+                                <input type="hidden" name="id" value="<?= (int)$file['id'] ?>">
+                                <button type="submit" class="button small secondary">更新</button>
+                            </form>
+                            <form method="post" action="/delete.php" onsubmit="return confirm('确定要删除这个文件吗？文件和下载链接都会被删除。');">
+                                <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+                                <input type="hidden" name="id" value="<?= (int)$file['id'] ?>">
+                                <button type="submit" class="button small danger">删除</button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
         </table>
     </div>
+
     <?php if ($totalPages > 1): ?>
         <nav class="pagination" aria-label="分页">
             <?php if ($page > 1): ?>
@@ -120,7 +129,7 @@ document.querySelectorAll('.copy-link').forEach((button) => {
             await navigator.clipboard.writeText(link);
             button.textContent = '已复制';
             setTimeout(() => {
-                button.textContent = '复制链接';
+                button.textContent = '复制';
             }, 1400);
         } catch (error) {
             window.prompt('复制链接', link);
