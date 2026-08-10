@@ -86,7 +86,8 @@ label {
 }
 
 input[type="password"],
-input[type="file"] {
+input[type="file"],
+input[type="search"] {
     width: 100%;
     border: 1px solid #d1d5db;
     border-radius: 6px;
@@ -116,10 +117,18 @@ button,
     background: #334155;
 }
 
+.muted {
+    background: #64748b;
+}
+
 .small {
     padding: 8px 12px;
     min-height: 34px;
     white-space: nowrap;
+}
+
+.danger {
+    background: #b91c1c;
 }
 
 .flash {
@@ -151,10 +160,23 @@ button,
     overflow-x: auto;
 }
 
+.search-form {
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) auto auto;
+    align-items: end;
+    gap: 12px;
+    margin: 18px 0 8px;
+}
+
+.result-count {
+    color: #64748b;
+    margin: 0 0 12px;
+}
+
 table {
     width: 100%;
     border-collapse: collapse;
-    min-width: 820px;
+    min-width: 980px;
 }
 
 th,
@@ -190,11 +212,26 @@ td span {
     text-align: center;
 }
 
+.pagination {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    justify-content: flex-end;
+    margin-top: 18px;
+}
+
 @media (max-width: 640px) {
     .topbar,
     .heading-row {
         align-items: flex-start;
         flex-direction: column;
+    }
+
+    .search-form,
+    .pagination {
+        align-items: stretch;
+        grid-template-columns: 1fr;
+        justify-content: flex-start;
     }
 
     .panel {

@@ -2,8 +2,38 @@
 require __DIR__ . '/lib.php';
 require_login();
 
-$stmt = db()->query('SELECT * FROM files ORDER BY imported_at DESC, id DESC');
+$query = trim((string)($_GET['q'] ?? ''));
+$page = max(1, (int)($_GET['page'] ?? 1));
+$perPage = 25;
+$offset = ($page - 1) * $perPage;
+$where = '';
+$params = [];
+
+if ($query !== '') {
+    $where = "WHERE original_name LIKE ? ESCAPE '\\'";
+    $params[] = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $query) . '%';
+}
+
+$countStmt = db()->prepare("SELECT COUNT(*) FROM files {$where}");
+$countStmt->execute($params);
+$total = (int)$countStmt->fetchColumn();
+$totalPages = max(1, (int)ceil($total / $perPage));
+if ($page > $totalPages) {
+    $page = $totalPages;
+    $offset = ($page - 1) * $perPage;
+}
+
+$stmt = db()->prepare("SELECT * FROM files {$where} ORDER BY imported_at DESC, id DESC LIMIT {$perPage} OFFSET {$offset}");
+$stmt->execute($params);
 $files = $stmt->fetchAll();
+
+$pageUrl = static function (int $targetPage) use ($query): string {
+    $params = ['page' => $targetPage];
+    if ($query !== '') {
+        $params['q'] = $query;
+    }
+    return '/files.php?' . http_build_query($params);
+};
 
 render_header('文件查询');
 ?>
@@ -12,6 +42,17 @@ render_header('文件查询');
         <h1>文件查询</h1>
         <a class="button secondary" href="/upload.php">继续导入</a>
     </div>
+    <form method="get" class="search-form">
+        <label>
+            文件名称
+            <input type="search" name="q" value="<?= e($query) ?>" placeholder="输入文件名模糊查询">
+        </label>
+        <button type="submit">查询</button>
+        <?php if ($query !== ''): ?>
+            <a class="button muted" href="/files.php">清空</a>
+        <?php endif; ?>
+    </form>
+    <p class="result-count">共 <?= number_format($total) ?> 个文件，每页 25 条。</p>
     <div class="table-wrap">
         <table>
             <thead>
@@ -19,12 +60,14 @@ render_header('文件查询');
                 <th>导入日期</th>
                 <th>名称</th>
                 <th>公开下载链接</th>
+                <th>复制链接</th>
                 <th>更新链接</th>
+                <th>删除文件</th>
             </tr>
             </thead>
             <tbody>
             <?php if (!$files): ?>
-                <tr><td colspan="4" class="empty">还没有导入文件</td></tr>
+                <tr><td colspan="6" class="empty">没有找到文件</td></tr>
             <?php endif; ?>
             <?php foreach ($files as $file): ?>
                 <?php $url = download_url($file['token']); ?>
@@ -36,10 +79,20 @@ render_header('文件查询');
                     </td>
                     <td><a class="link" href="<?= e($url) ?>" target="_blank" rel="noopener"><?= e($url) ?></a></td>
                     <td>
+                        <button type="button" class="small copy-link" data-link="<?= e($url) ?>">复制链接</button>
+                    </td>
+                    <td>
                         <form method="post" action="/refresh.php" onsubmit="return confirm('确定要更新这个文件的下载链接吗？旧链接会失效。');">
                             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                             <input type="hidden" name="id" value="<?= (int)$file['id'] ?>">
                             <button type="submit" class="small">更新链接</button>
+                        </form>
+                    </td>
+                    <td>
+                        <form method="post" action="/delete.php" onsubmit="return confirm('确定要删除这个文件吗？文件和下载链接都会被删除。');">
+                            <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+                            <input type="hidden" name="id" value="<?= (int)$file['id'] ?>">
+                            <button type="submit" class="small danger">删除</button>
                         </form>
                     </td>
                 </tr>
@@ -47,5 +100,32 @@ render_header('文件查询');
             </tbody>
         </table>
     </div>
+    <?php if ($totalPages > 1): ?>
+        <nav class="pagination" aria-label="分页">
+            <?php if ($page > 1): ?>
+                <a class="button muted" href="<?= e($pageUrl($page - 1)) ?>">上一页</a>
+            <?php endif; ?>
+            <span>第 <?= number_format($page) ?> / <?= number_format($totalPages) ?> 页</span>
+            <?php if ($page < $totalPages): ?>
+                <a class="button muted" href="<?= e($pageUrl($page + 1)) ?>">下一页</a>
+            <?php endif; ?>
+        </nav>
+    <?php endif; ?>
 </section>
+<script>
+document.querySelectorAll('.copy-link').forEach((button) => {
+    button.addEventListener('click', async () => {
+        const link = button.dataset.link || '';
+        try {
+            await navigator.clipboard.writeText(link);
+            button.textContent = '已复制';
+            setTimeout(() => {
+                button.textContent = '复制链接';
+            }, 1400);
+        } catch (error) {
+            window.prompt('复制链接', link);
+        }
+    });
+});
+</script>
 <?php render_footer(); ?>

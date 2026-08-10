@@ -8,6 +8,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $added = 0;
     $kept = 0;
     $skipped = 0;
+    $links = [];
 
     if (is_array($files) && isset($files['name'], $files['tmp_name'], $files['error'])) {
         foreach ($files['name'] as $i => $name) {
@@ -24,9 +25,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             $hash = hash_file('sha256', $tmp);
-            $stmt = db()->prepare('SELECT id FROM files WHERE sha256 = ?');
+            $stmt = db()->prepare('SELECT id, token FROM files WHERE sha256 = ?');
             $stmt->execute([$hash]);
-            if ($stmt->fetchColumn()) {
+            $existing = $stmt->fetch();
+            if ($existing) {
+                $links[] = ['name' => $name, 'url' => download_url($existing['token']), 'status' => '重复'];
                 $kept++;
                 continue;
             }
@@ -43,20 +46,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'INSERT INTO files (original_name, stored_name, sha256, size, token, imported_at)
                  VALUES (?, ?, ?, ?, ?, ?)'
             );
+            $token = new_token();
             $insert->execute([
                 $name,
                 $storedName,
                 $hash,
                 filesize($target),
-                new_token(),
+                $token,
                 date('Y-m-d H:i:s'),
             ]);
+            $links[] = ['name' => $name, 'url' => download_url($token), 'status' => '新增'];
             $added++;
         }
     }
 
-    flash("导入完成：新增 {$added} 个，重复保留原链接 {$kept} 个，跳过 {$skipped} 个。", $skipped > 0 ? 'warn' : 'ok');
-    header('Location: /files.php');
+    $filename = date('Y-m-d') . '-' . time() . '.txt';
+    $lines = [
+        '导入链接清单',
+        '生成时间：' . date('Y-m-d H:i:s'),
+        "导入结果：新增 {$added} 个，重复保留原链接 {$kept} 个，跳过 {$skipped} 个。",
+        '',
+    ];
+    foreach ($links as $item) {
+        $lines[] = $item['name'] . "\t" . $item['status'] . "\t" . $item['url'];
+    }
+    if (!$links) {
+        $lines[] = '本次没有可导入的 TXT 文件。';
+    }
+
+    header('Content-Type: text/plain; charset=utf-8');
+    header('Content-Disposition: attachment; filename="' . $filename . '"');
+    header('X-Content-Type-Options: nosniff');
+    echo implode("\r\n", $lines) . "\r\n";
     exit;
 }
 
