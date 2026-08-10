@@ -8,7 +8,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $added = 0;
     $kept = 0;
     $skipped = 0;
-    $links = [];
+    $successLinks = [];
+    $duplicateNames = [];
+    $failedNames = [];
 
     if (is_array($files) && isset($files['name'], $files['tmp_name'], $files['error'])) {
         foreach ($files['name'] as $i => $name) {
@@ -16,10 +18,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $tmp = (string)($files['tmp_name'][$i] ?? '');
             $error = (int)($files['error'][$i] ?? UPLOAD_ERR_NO_FILE);
             if ($error !== UPLOAD_ERR_OK || !is_uploaded_file($tmp)) {
+                $failedNames[] = $name;
                 $skipped++;
                 continue;
             }
             if (strtolower(pathinfo($name, PATHINFO_EXTENSION)) !== 'txt') {
+                $failedNames[] = $name;
                 $skipped++;
                 continue;
             }
@@ -29,7 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->execute([$hash]);
             $existing = $stmt->fetch();
             if ($existing) {
-                $links[] = ['name' => $name, 'url' => download_url($existing['token']), 'status' => '重复'];
+                $duplicateNames[] = $name;
                 $kept++;
                 continue;
             }
@@ -37,6 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $storedName = $hash . '.txt';
             $target = UPLOAD_DIR . '/' . $storedName;
             if (!move_uploaded_file($tmp, $target)) {
+                $failedNames[] = $name;
                 $skipped++;
                 continue;
             }
@@ -55,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $token,
                 date('Y-m-d H:i:s'),
             ]);
-            $links[] = ['name' => $name, 'url' => download_url($token), 'status' => '新增'];
+            $successLinks[] = download_url($token);
             $added++;
         }
     }
@@ -64,15 +69,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $lines = [
         '导入链接清单',
         '生成时间：' . date('Y-m-d H:i:s'),
-        "导入结果：新增 {$added} 个，重复保留原链接 {$kept} 个，跳过 {$skipped} 个。",
+        "导入结果：成功 {$added} 个，重复 {$kept} 个，失败 {$skipped} 个。",
         '',
+        '成功链接:',
     ];
-    foreach ($links as $item) {
-        $lines[] = $item['name'] . "\t" . $item['status'] . "\t" . $item['url'];
-    }
-    if (!$links) {
-        $lines[] = '本次没有可导入的 TXT 文件。';
-    }
+    $lines = array_merge($lines, $successLinks ?: ['无']);
+    $lines[] = '';
+    $lines[] = '重复链接:';
+    $lines = array_merge($lines, $duplicateNames ?: ['无']);
+    $lines[] = '';
+    $lines[] = '导入失败:';
+    $lines = array_merge($lines, $failedNames ?: ['无']);
 
     header('Content-Type: text/plain; charset=utf-8');
     header('Content-Disposition: attachment; filename="' . $filename . '"');
