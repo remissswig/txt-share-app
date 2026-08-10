@@ -137,7 +137,7 @@ function render_header(string $title, bool $minimal = false): void
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($title) ?> - <?= e($config['app_name']) ?></title>
-    <link rel="stylesheet" href="/assets/style.css">
+    <link rel="stylesheet" href="/assets/style.css?v=20260810-ui2">
 </head>
 <body>
 <main class="shell">

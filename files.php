@@ -37,34 +37,41 @@ $pageUrl = static function (int $targetPage) use ($query): string {
 
 render_header('文件查询');
 ?>
-<section class="page-head">
+<section class="page-head compact-head">
     <div>
         <p class="eyebrow">文件管理</p>
         <h1>文件查询</h1>
     </div>
-    <a class="button primary" href="/upload.php">导入文件</a>
+    <div class="head-actions">
+        <span class="stat-badge"><?= number_format($total) ?> 个文件</span>
+        <a class="button primary" href="/upload.php">导入文件</a>
+    </div>
 </section>
 
 <section class="panel files-panel">
-    <form method="get" class="toolbar">
-        <label class="search-field">
-            <span>文件名称</span>
+    <form method="get" class="filter-bar">
+        <label class="search-box">
+            <span class="search-label">文件名称</span>
             <input type="search" name="q" value="<?= e($query) ?>" placeholder="输入文件名模糊查询">
         </label>
-        <button type="submit" class="primary">查询</button>
-        <?php if ($query !== ''): ?>
-            <a class="button muted" href="/files.php">清空</a>
-        <?php endif; ?>
+        <div class="filter-actions">
+            <button type="submit" class="button primary">查询</button>
+            <?php if ($query !== ''): ?>
+                <a class="button ghost" href="/files.php">清空</a>
+            <?php endif; ?>
+        </div>
     </form>
 
-    <div class="summary-row">
-        <span>共 <?= number_format($total) ?> 个文件</span>
+    <div class="table-meta">
         <span>每页 25 条</span>
         <span>第 <?= number_format($page) ?> / <?= number_format($totalPages) ?> 页</span>
+        <?php if ($query !== ''): ?>
+            <span>筛选：<?= e($query) ?></span>
+        <?php endif; ?>
     </div>
 
     <div class="table-wrap">
-        <table>
+        <table class="file-table">
             <thead>
             <tr>
                 <th>导入日期</th>
@@ -81,7 +88,7 @@ render_header('文件查询');
                 <?php $url = download_url($file['token']); ?>
                 <tr>
                     <td class="date-cell"><?= e($file['imported_at']) ?></td>
-                    <td>
+                    <td class="name-cell">
                         <strong><?= e($file['original_name']) ?></strong>
                         <span><?= number_format((int)$file['size']) ?> bytes</span>
                     </td>
@@ -112,11 +119,11 @@ render_header('文件查询');
     <?php if ($totalPages > 1): ?>
         <nav class="pagination" aria-label="分页">
             <?php if ($page > 1): ?>
-                <a class="button muted" href="<?= e($pageUrl($page - 1)) ?>">上一页</a>
+                <a class="button ghost" href="<?= e($pageUrl($page - 1)) ?>">上一页</a>
             <?php endif; ?>
             <span>第 <?= number_format($page) ?> / <?= number_format($totalPages) ?> 页</span>
             <?php if ($page < $totalPages): ?>
-                <a class="button muted" href="<?= e($pageUrl($page + 1)) ?>">下一页</a>
+                <a class="button ghost" href="<?= e($pageUrl($page + 1)) ?>">下一页</a>
             <?php endif; ?>
         </nav>
     <?php endif; ?>
