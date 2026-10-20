@@ -2,3 +2,10 @@ storage/
 *.sqlite
 *.log
 .DS_Store
+*.sqlite-*
+*.db
+*.db-*
+.env
+.env.*
+*.pem
+*.key

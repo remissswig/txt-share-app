@@ -1,0 +1,57 @@
+[
+  {
+    "path": "config.php",
+    "sha256": "64834f9234b30bd653cc1ecc66de1afb21dd875a41ac23d500ba430ed452fe25",
+    "sanitized": true
+  },
+  {
+    "path": "refresh.php",
+    "sha256": "e60867f80ea1c5fa234cceffeaa8de64040a9f92144856871c74d09a73f9c030",
+    "sanitized": false
+  },
+  {
+    "path": "assets/style.css",
+    "sha256": "6463f890bb5928ecb95f1201f2681c52278c564f99946cd0d567a64ea2f09871",
+    "sanitized": false
+  },
+  {
+    "path": "index.php",
+    "sha256": "0d380e502116a11976ce76b1982c3fa745846d12a30828cf03e48490f3a3de20",
+    "sanitized": false
+  },
+  {
+    "path": "download.php",
+    "sha256": "b7eb959914d25f14b4b99a9f8eb526c315ebe452579a42d919b11ff6cce53a69",
+    "sanitized": false
+  },
+  {
+    "path": "login.php",
+    "sha256": "6e0954236bf9f08df8b7f44436308cc42a58f19d6b68ea1961e563f0d0f68b5e",
+    "sanitized": false
+  },
+  {
+    "path": "upload.php",
+    "sha256": "e06c206e24cd03c84d6dbc1f116b73aa417a55b1804b39eab1a0223b4af3d3bf",
+    "sanitized": false
+  },
+  {
+    "path": "files.php",
+    "sha256": "5f9beb069b45bee8053972b9c0f7d849f7b78180f9ace1716fb87e00eee66931",
+    "sanitized": false
+  },
+  {
+    "path": "logout.php",
+    "sha256": "c64555557b94522c100919522878bbd1527cea0bf5b9c6d88442f8b81407c282",
+    "sanitized": false
+  },
+  {
+    "path": "delete.php",
+    "sha256": "cc6eeb8e202c6669777187e96eeabb5e5df7bba07d43b758ff89e1d33a5c4158",
+    "sanitized": false
+  },
+  {
+    "path": "lib.php",
+    "sha256": "ce08c7b55610a728084870c534991f7403209745937a526a59f31f7758a85976",
+    "sanitized": false
+  }
+]
